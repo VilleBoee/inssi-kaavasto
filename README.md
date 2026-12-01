@@ -1,8 +1,25 @@
 # Kaavasto
 
-Insinöörin kaavakirja selaimessa. Tavallinen React- ja Vite-sovellus, jonka voi julkaista GitHub Pagesiin.
+Insinöörin kaavakirja selaimessa. Hae ja laske tietotekniikan, elektroniikan, fysiikan ja matematiikan kaavoja, ja lue ohjelmoinnin oppitunteja suomeksi tai englanniksi.
 
-## Kehitys
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![GitHub Pages](https://img.shields.io/badge/demo-GitHub_Pages-222?logo=github&logoColor=white)](https://villeboee.github.io/inssi-kaavasto/)
+
+**[Avaa Kaavasto](https://villeboee.github.io/inssi-kaavasto/)**
+
+![Kaavaston etusivu](screenshots/fi-home.png)
+
+![Kaavan laskenta](screenshots/desktop-home.png)
+
+## Sisältö
+
+- **Kaavasto** — Tietokone, tietoverkot, elektroniikka, fysiikka, matematiikka ja suureet
+- **Ohjelmointi** — HTML, CSS, JavaScript, React, C++ ja SQL
+
+## Aja paikallisesti
 
 ```bash
 npm install
@@ -11,23 +28,4 @@ npm run dev
 
 Sovellus aukeaa osoitteessa http://localhost:8080.
 
-## Build
-
-```bash
-npm run build
-npm run preview
-```
-
-`npm run build` kirjoittaa valmiin sivuston kansioon `docs/` (ei `dist/`). Tiedostot käyttävät suhteellisia osoitteita, joten sama paketti toimii polussa `https://<käyttäjä>.github.io/<repositorio>/`.
-
-## GitHub Pages haarasta
-
-GitHubin kansiovalikossa on vain `/ (root)` ja `/docs`. `dist` ei ole vaihtoehto, eikä juuri toimi: juuren `index.html` on kehitysversio.
-
-1. Aja `npm run build` ja työnnä `docs/`-kansio `main`-haaraan.
-2. **Settings → Pages → Build and deployment**.
-3. Source: **Deploy from a branch**. Branch: **main**. Folder: **/docs**. **Save**.
-
-Osoite on `https://<käyttäjä>.github.io/<repositorio>/`. Yksittäinen kaava: `https://<käyttäjä>.github.io/<repositorio>/#ohm`.
-
-`docs/.nojekyll` estää Jekylliä käsittelemästä sivustoa. Repositorion pitää olla julkinen, jos et käytä GitHub Prota.
+`npm run build` kirjoittaa valmiin sivuston kansioon `docs/`, josta GitHub Pages sen julkaisee (`main`-haaran `/docs`).
