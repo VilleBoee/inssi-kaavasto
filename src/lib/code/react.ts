@@ -1,6 +1,11 @@
 import type { Language } from "./types";
+import { reactSeniorLessons } from "./react-senior";
+import { REACT_CHAPTERS_A } from "./react-chapters-a";
+import { REACT_CHAPTERS_B } from "./react-chapters-b";
 
-const react: Language = {
+const REACT_COURSE = { ...REACT_CHAPTERS_A, ...REACT_CHAPTERS_B };
+
+const reactBase: Language = {
   id: "react",
   name: "React",
   short: "React",
@@ -29,10 +34,10 @@ const react: Language = {
       file: "Card.jsx",
       code: `export function Card() {
   return (
-    <article className="card">
-      <h2>Tasavirtapiiri</h2>
+    <section className="card">
+      <h2>Mittaus</h2>
       <p>U = 12 V</p>
-    </article>
+    </section>
   );
 }`,
       theory: {
@@ -103,10 +108,10 @@ A component reads props but does not assign a new value to them. If a number cha
       code: `import { useState } from "react";
 
 export function Counter() {
-  const [n, setN] = useState(0);
+  const [count, setCount] = useState(0);
   return (
-    <button onClick={() => setN(n + 1)}>
-      Napsautettu {n} kertaa
+    <button onClick={() => setCount(count + 1)}>
+      {count}
     </button>
   );
 }`,
@@ -682,7 +687,15 @@ export function Voltage() {
       },
       tags: ["input", "value", "onchange", "controlled", "lomake"],
     },
+    ...reactSeniorLessons,
   ],
+};
+
+const react: Language = {
+  ...reactBase,
+  lessons: reactBase.lessons.map((lesson) =>
+    REACT_COURSE[lesson.id] ? { ...lesson, theory: REACT_COURSE[lesson.id] } : lesson,
+  ),
 };
 
 export { react };

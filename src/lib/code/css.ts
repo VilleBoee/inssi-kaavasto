@@ -1,7 +1,10 @@
 import type { Language } from "./types";
 import { cssAdvancedLessons } from "./css-advanced";
+import { cssSeniorLessons } from "./css-senior";
+import { CSS_CHAPTERS_A } from "./css-chapters-a";
+import { CSS_CHAPTERS_B } from "./css-chapters-b";
 
-const css: Language = {
+const cssBase: Language = {
   id: "css",
   name: "CSS",
   short: "CSS",
@@ -475,8 +478,18 @@ Write first the style that works when narrow. One column, large buttons, no card
       },
       tags: ["media", "responsive", "min-width", "mukautuva"],
     },
+    ...cssSeniorLessons,
     ...cssAdvancedLessons,
   ],
+};
+
+const CSS_COURSE = { ...CSS_CHAPTERS_A, ...CSS_CHAPTERS_B };
+
+const css: Language = {
+  ...cssBase,
+  lessons: cssBase.lessons.map((lesson) =>
+    CSS_COURSE[lesson.id] ? { ...lesson, theory: CSS_COURSE[lesson.id] } : lesson,
+  ),
 };
 
 export { css };

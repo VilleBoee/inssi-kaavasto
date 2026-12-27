@@ -104,6 +104,50 @@ export function RichText({ text, className }: { text: string; className?: string
   return (
     <div className={clsx("flex flex-col gap-3 text-base leading-relaxed text-pretty", className)}>
       {blocks.map((block, index) => {
+        const lines = block.split("\n");
+        if (lines.length > 0 && lines.every((line) => line.startsWith("- "))) {
+          return (
+            <ul key={index} className="flex list-disc flex-col gap-1 pl-5">
+              {lines.map((line, item) => (
+                <li key={item}>
+                  <Inline text={line.slice(2)} />
+                </li>
+              ))}
+            </ul>
+          );
+        }
+        if (lines.length > 0 && lines.every((line) => /^\d+\. /.test(line))) {
+          return (
+            <ol key={index} className="flex list-decimal flex-col gap-1 pl-5">
+              {lines.map((line, item) => (
+                <li key={item}>
+                  <Inline text={line.replace(/^\d+\. /, "")} />
+                </li>
+              ))}
+            </ol>
+          );
+        }
+        if (block.startsWith("§") && block.endsWith("§") && block.includes("\n")) {
+          return (
+            <pre key={index} className="code-surface overflow-x-auto rounded-md p-3 font-mono text-sm leading-relaxed">
+              <code>{block.slice(1, -1).replace(/^\n/, "").replace(/\n$/, "")}</code>
+            </pre>
+          );
+        }
+        if (block.startsWith("### ")) {
+          return (
+            <h4 key={index} className="mt-2 text-lg font-semibold tracking-tight">
+              <Inline text={block.slice(4)} />
+            </h4>
+          );
+        }
+        if (block.startsWith("## ")) {
+          return (
+            <h3 key={index} className="mt-3 text-xl font-semibold tracking-tight">
+              <Inline text={block.slice(3)} />
+            </h3>
+          );
+        }
         const callout = block.startsWith(">> ");
         const body = callout ? block.slice(3) : block;
         return (

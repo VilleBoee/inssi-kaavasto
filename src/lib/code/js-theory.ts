@@ -230,4 +230,140 @@ The address is a string. The same server can be a relative path §/api/students�
 
 >> Do not leave out await on either step. Without the first you see a Promise. Without the second you see a response object whose fields do not yet hold the student's name. Both steps can fail, so they belong in the same try block.`,
   },
+  "event-loop": {
+    fi: `## Yksi asia kerrallaan
+
+**Tapahtumasilmukka** on se sääntö, jolla JavaScript järjestää työn. C++-ohjelmassa voit käynnistää säikeen ja kaksi funktiota etenee samaan aikaan. Tavallinen selaimen JavaScript ei tee niin. Yksi kutsu ajetaan loppuun. Vasta sitten silmukka ottaa jonosta seuraavan työn.
+
+Tämä kuulostaa rajoitteelta. Se on myös syy, miksi et tarvitse lukkoa jokaisen muuttujan ympärille. Kukaan ei muuta §count§-muuttujaa kesken funktion, ellei funktio itse kutsu jotain, joka muuttaa sitä.
+
+## Mitä esimerkki näyttää
+
+§currentTurn§ tulostaa ensin *start*. Sitten se rekisteröi funktion, joka tulostaa *later*. Rekisteröinti ei aja funktiota. Se laittaa sen jonoon. Funktio jatkaa ja tulostaa *end*. Kutsu palaa, ja kutsuja tulostaa *after call*. Vasta sitten silmukka näkee, että jono ei ole tyhjä, ja *later* tulostuu.
+
+Järjestys on siis start, end, after call, later. Jos oletat, että §then§ on kuin C++:n suora kutsu, odotat lateria heti startin jälkeen. Se ei tule. §Promise.resolve().then§ on mikrotehtävä: se ajetaan pian, mutta vasta kun nykyinen kutsu on ohi.
+
+## Ajastin on vielä myöhemmin
+
+§setTimeout(fn, 0)§ ei tarkoita "heti". Se tarkoittaa "laita ajastinjonoon, jonka viive on nolla". Ajastinjonon vuoro on mikrotehtävien jälkeen. Tämän sivun ajuri lopettaa, kun promise-ketju on valmis, joten esimerkki näyttää mikrotehtävän eikä ajastinta. Selaimen konsolissa näkisit ajastimen vielä later-rivin jälkeen.
+
+Sama sääntö koskee klikkausta ja fetch-vastausta. Kuuntelija ei keskeytä kesken toista funktiota. Se odottaa vuoroaan. Jos funktio laskee kauan ilman taukoa, sivu ei piirrä eikä reagoi hiireen. Pitkä työ pitää pilkkoa tai tehdä workerissa, ei yhdessä §while§-silmukassa joka kestää sekunnin.
+
+## Mitä seniori ei oleta
+
+Hän ei oleta, että §await§ käynnistää säikeen. §await§ pysäyttää vain tämän funktion ja päästää silmukan tekemään muuta. Muut funktiot voivat ajaa sillä aikaa. Kun vastaus tulee, funktio jatkaa siitä kohdasta. Jaettu muuttuja voi muuttua odotuksen aikana, koska muut kutsut ehtivät väliin. Se on yleisin "miksi arvo ehti vaihtua" -bugi.
+
+>> Älä korjaa järjestystä lisäämällä mielivaltaista viivettä. Jos later pitää tapahtua ennen loppua, älä laita sitä jonoon. Kutsu se suoraan. Jono on oikea työkalu vasta, kun työ oikeasti odottaa selainta tai verkkoa.`,
+    en: `## One thing at a time
+
+The **event loop** is the rule JavaScript uses to order work. In a C++ program you can start a thread and two functions progress at the same time. Ordinary browser JavaScript does not. One call runs to the end. Only then does the loop take the next piece of work from a queue.
+
+That sounds like a limit. It is also why you do not need a lock around every variable. Nothing else changes §count§ in the middle of a function, unless the function itself calls something that changes it.
+
+## What the sample shows
+
+§currentTurn§ prints *start* first. Then it registers a function that prints *later*. Registering does not run the function. It puts it on a queue. The function continues and prints *end*. The call returns, and the caller prints *after call*. Only then does the loop see that the queue is not empty, and *later* prints.
+
+The order is start, end, after call, later. If you expect §then§ to be like a direct C++ call, you expect later immediately after start. It does not come. §Promise.resolve().then§ is a microtask: it runs soon, but only after the current call is over.
+
+## A timer is later still
+
+§setTimeout(fn, 0)§ does not mean "now". It means "put this on the timer queue with a delay of zero". The timer queue runs after microtasks. The runner on this page stops when the promise chain is done, so the sample shows the microtask and not the timer. In the browser console you would see the timer after the later line.
+
+The same rule covers a click and a fetch response. A listener does not interrupt another function halfway. It waits for a turn. If a function calculates for a long time without a pause, the page does not paint and does not react to the mouse. Long work has to be split, or done in a worker, not in one §while§ loop that takes a second.
+
+## What a senior does not assume
+
+They do not assume that §await§ starts a thread. §await§ pauses only this function and lets the loop do other work. Other functions can run during the wait. When the answer arrives, the function continues from that point. A shared variable can change during the wait, because other calls got in between. That is the most common "why did the value change" bug.
+
+>> Do not fix ordering by adding an arbitrary delay. If later must happen before the end, do not queue it. Call it directly. A queue is the right tool only when the work really is waiting on the browser or the network.`,
+  },
+  classes: {
+    fi: `## Luokka ilman otsikkotiedostoa
+
+**Luokka** kokoaa tiedot ja niihin kuuluvat metodit. C++:ssa kirjoitat luokan otsikkotiedostoon ja toteutuksen cpp-tiedostoon, ja kääntäjä tarkistaa tyypit. JavaScriptissä luokka on yksi lohko tiedostossa. Ei ole erillistä otsikkoa. Kenttiä ei julisteta tyypin kanssa, ellei käytä TypeScriptiä. §constructor§ on se funktio, jonka §new§ kutsuu.
+
+§new Reading("akku", 12)§ luo olion, kutsuu constructorin ja palauttaa olion. §this.title§ ja §this.volts§ ovat sen olion kenttiä. Metodissa §label§ sana §this§ on se olio, jonka kautta metodia kutsuttiin. Et kirjoita osoitinta parametrilistalle. Kutsu §reading.label()§ asettaa this-arvoksi reading-olion.
+
+## Prototyyppi
+
+Metodia ei kopioida jokaiseen olioon. Se elää luokan prototyypissä, ja oliot viittaavat siihen. Tuhat Reading-oliota jakaa yhden label-funktion. Kentät ovat oliossa, koska jokaisella mittauksella on oma jännite. Jos laitat funktion konstruktorissa kohtaan §this.label = ...§, saat kopion joka olioon. Sitä tarvitaan harvoin.
+
+## Nuoli ja this
+
+Nuolifunktio ei sido omaa this-arvoa. Se käyttää sitä this-arvoa, joka oli voimassa kun nuoli luotiin. Esimerkin §asText§ on nuoli, joka ei käytä omaa this-arvoa vaan parametria §item§. Se on selkeä. Sekava versio on metodi, jonka irrotat oliosta: §const fn = reading.label§ ja sitten §fn()§. Silloin this ei ole reading, ja kentät ovat undefined. C++:ssa jäsenfunktion osoitin vaatii olion erikseen. JavaScriptissä virhe on hiljaisempi.
+
+Jos haluat viedä metodin tapahtumankuuntelijaksi, käytä nuolta joka kutsuu metodia, tai sido this metodilla §bind§. Älä opettele bindiä ennen kuin näet tämän virheen itse.
+
+## Mitä seniori pitää luokassa
+
+Hän pitää luokan pienenä. Reading tietää otsikon ja jännitteen ja osaa tehdä niistä rivin. Se ei hae verkosta eikä kirjoita DOMiin. Verkko ja sivu ovat eri vastuita. Hän ei käytä luokkaa, jos riittää funktio joka saa olion parametrina. Luokka on oikea, kun useat metodit jakavat samat kentät ja olioita on monta.
+
+>> Älä tallenna this-arvoa globaaliin "varmuuden vuoksi". Jos metodi tarvitsee olion, kutsu sitä olion kautta. Globaali this on tapa saada väärä mittaus väärään riviin, kun toinen olio ehtii vaihtaa sen.`,
+    en: `## A class without a header file
+
+A **class** groups data and the methods that belong to it. In C++ you write the class in a header and the implementation in a cpp file, and the compiler checks the types. In JavaScript a class is one block in a file. There is no separate header. Fields are not declared with a type unless you use TypeScript. §constructor§ is the function §new§ calls.
+
+§new Reading("akku", 12)§ creates an object, calls the constructor and returns the object. §this.title§ and §this.volts§ are fields of that object. In the method §label§ the word §this§ is the object the method was called through. You do not write a pointer in the parameter list. The call §reading.label()§ sets this to the reading object.
+
+## The prototype
+
+A method is not copied onto every object. It lives on the class prototype, and the objects point at it. A thousand Reading objects share one label function. The fields are on the object, because each measurement has its own voltage. If you put a function in the constructor as §this.label = ...§, you get a copy on every object. You rarely need that.
+
+## An arrow and this
+
+An arrow function does not bind its own this. It uses the this that was in force when the arrow was created. The sample's §asText§ is an arrow that does not use its own this. It uses the parameter §item§. That is clear. The confusing version is a method you detach from the object: §const fn = reading.label§ and then §fn()§. Then this is not reading, and the fields are undefined. In C++ a pointer to a member function needs the object separately. In JavaScript the failure is quieter.
+
+If you want to pass a method to an event listener, use an arrow that calls the method, or bind this with §bind§. Do not learn bind before you have seen this bug yourself.
+
+## What a senior keeps in a class
+
+They keep the class small. Reading knows a title and a voltage and can make a line from them. It does not fetch the network and it does not write the DOM. The network and the page are different jobs. They do not use a class when a function that takes an object would do. A class is right when several methods share the same fields and there are many objects.
+
+>> Do not store this in a global "just in case". If a method needs the object, call it through the object. A global this is how the wrong measurement ends up on the wrong line, once another object has replaced it.`,
+  },
+  storage: {
+    fi: `## Muisti joka jää välilehteen
+
+**localStorage** on selaimen pieni varasto, joka säilyy sen jälkeen kun sivu suljetaan. C++-ohjelmassa muuttuja kuolee, kun §main§ palaa, ellei kirjoita tiedostoa. Selaimeen ei kirjoiteta tiedostoa sivun kansiosta käsin. Selain antaa avain–arvo-varaston, jossa sekä avain että arvo ovat merkkijonoja.
+
+§sessionStorage§ on sama rajapinta, mutta tyhjenee kun välilehti suljetaan. localStorage jää, kunnes sivu poistaa sen tai käyttäjä tyhjentää selaimen tiedot. Kumpikaan ei ole tietokanta. Niihin mahtuu muutama megatavu, ja ne ovat hitaita jos niihin kirjoitetaan joka näppäimellä.
+
+## Rajapinta
+
+Oikea kutsu selaimessa on §localStorage.setItem("voltage", "12")§ ja §localStorage.getItem("voltage")§. getItem palauttaa §null§, jos avainta ei ole. Arvo on aina merkkijono. Luku pitää muuttaa itse: §Number(localStorage.getItem("voltage"))§. Olio tallennetaan JSONina: §JSON.stringify§ sisään ja §JSON.parse§ ulos.
+
+Tämän sivun ajuri ei anna kutsua localStoragea. Esimerkki näyttää saman idean tavallisella oliolla: setItem kirjoittaa kentän, getItem palauttaa arvon tai null. Kun siirrät koodin selaimeen, vaihda olio localStorageen. Älä pidä kahta totuutta, omaa oliota ja localStoragea, ellei olio ole vain välimuisti.
+
+## Mitä ei saa tallentaa
+
+Salasanaa, istunnon tunnistetta ja mitään minkä varastaminen selaimesta riittää kirjautumiseen. Kuka tahansa, joka pääsee koneelle, lukee localStoragen kehittäjätyökalusta. Mittauksen luonnos ja teeman valinta sopivat. Arvosana, jota käyttäjä ei saa itse muuttaa, ei sovi. Käyttäjä voi muuttaa arvon ennen kuin sivusi lukee sen.
+
+Avainten nimet ovat osa sopimusta. §voltage§ ja §Voltage§ ovat eri avaimia. Päätä etuliite, esimerkiksi §lab:voltage§, jotta toinen saman sivuston harjoitus ei ylikirjoita sinun arvoasi. localStorage on jaettu koko originille: sama protokolla, kone ja portti.
+
+>> Älä tallenna joka muutosta heti, jos arvo muuttuu kymmenen kertaa sekunnissa. Kirjoita kun käyttäjä poistuu kentästä tai painaa tallenna. Varasto on levy, ei muuttuja.
+
+Seniori kysyy, pitääkö tiedon selvitä uudelleenlatauksesta. Jos ei, tavallinen muuttuja tai Reactin tila riittää. localStorage on oikea vasta, kun suljettu välilehti ei saa hävittää luonnosta.`,
+    en: `## Memory that stays in the tab
+
+**localStorage** is a small store in the browser that survives after the page is closed. In a C++ program a variable dies when §main§ returns, unless you write a file. A page does not write a file into its folder. The browser gives a key–value store where both the key and the value are strings.
+
+§sessionStorage§ is the same interface, but it empties when the tab closes. localStorage stays until the page removes it or the user clears the browser data. Neither is a database. They hold a few megabytes, and they are slow if you write them on every keystroke.
+
+## The interface
+
+The real call in the browser is §localStorage.setItem("voltage", "12")§ and §localStorage.getItem("voltage")§. getItem returns §null§ when the key is missing. The value is always a string. You convert a number yourself: §Number(localStorage.getItem("voltage"))§. An object is stored as JSON: §JSON.stringify§ on the way in and §JSON.parse§ on the way out.
+
+The runner on this page does not allow a call to localStorage. The sample shows the same idea with an ordinary object: setItem writes a field, getItem returns the value or null. When you move the code to the browser, swap the object for localStorage. Do not keep two sources of truth, your object and localStorage, unless the object is only a cache.
+
+## What must not be stored
+
+A password, a session token, and anything whose theft from the browser is enough to sign in. Anyone who can use the machine can read localStorage from the developer tools. A draft of a measurement and a theme choice fit. A grade the user must not edit does not. The user can change the value before your page reads it.
+
+Key names are part of the contract. §voltage§ and §Voltage§ are different keys. Pick a prefix, for example §lab:voltage§, so another exercise on the same site does not overwrite yours. localStorage is shared by the whole origin: the same protocol, host and port.
+
+>> Do not save every change immediately if the value changes ten times a second. Write when the user leaves the field or presses save. The store is a disk, not a variable.
+
+A senior asks whether the data must survive a reload. If not, an ordinary variable or React state is enough. localStorage is right only when a closed tab must not throw away the draft.`,
+  },
 };

@@ -11,7 +11,9 @@ export type TopicId =
   | "hookit"
   | "kysely"
   | "skeema"
-  | "advanced";
+  | "advanced"
+  | "lomakkeet"
+  | "senior";
 
 export const TOPICS: Record<TopicId, Copy> = {
   perusteet: { fi: "Perusteet", en: "Basics" },
@@ -25,6 +27,8 @@ export const TOPICS: Record<TopicId, Copy> = {
   kysely: { fi: "Kyselyt", en: "Queries" },
   skeema: { fi: "Skeema", en: "Schema" },
   advanced: { fi: "Edistyneet", en: "Advanced" },
+  lomakkeet: { fi: "Lomakkeet", en: "Forms" },
+  senior: { fi: "Syventävät", en: "Senior" },
 };
 
 export type Lesson = {
@@ -39,7 +43,7 @@ export type Lesson = {
   /** Self-contained HTML document rendered in a sandboxed frame. */
   preview?: string;
   note?: Copy;
-  /** Longer reading. Paragraphs separated by a blank line. Markup: **bold**, *italic*, §code§, [[term]], [[label|formula-id]] and a paragraph starting with ">> ". */
+  /** Longer reading. Paragraphs separated by a blank line. Markup: **bold**, *italic*, §code§, [[term]], [[label|formula-id]], a paragraph starting with "## " or "### ", a block of "- " lines, and a paragraph starting with ">> ". */
   theory?: Copy;
   tags: string[];
 };

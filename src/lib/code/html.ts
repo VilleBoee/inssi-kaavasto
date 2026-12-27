@@ -1,6 +1,11 @@
 import type { Language } from "./types";
+import { htmlFormLessons } from "./html-course";
+import { HTML_CHAPTERS } from "./html-chapters";
+import { HTML_CHAPTERS_INTRO } from "./html-chapters-intro";
 
-const html: Language = {
+const HTML_COURSE = { ...HTML_CHAPTERS_INTRO, ...HTML_CHAPTERS };
+
+const htmlBase: Language = {
   id: "html",
   name: "HTML",
   short: "HTML",
@@ -41,16 +46,86 @@ const html: Language = {
       output: `Ohjelmointi
 Ensimmäinen sivu.`,
       theory: {
-        fi: `**HTML** kuvaa sivun osat. Selain lukee tunnisteet ylhäältä alas ja piirtää niiden sisällön. §<!DOCTYPE html>§ kertoo, että tiedosto on nykyistä HTML:ää.
+        fi: `## HTML ei ole ohjelma
 
-§head§ on sivun konepellin alla: kieli, merkistö ja välilehden nimi. §body§ on se, minkä ihminen näkee. Merkit luetaan [[UTF-8-koodauksena|textsize]], jotta ä ja ö eivät rikkoudu.
+**HTML** kuvaa sivun osat. Se ei laske, ei silmukoi eikä palauta arvoa. C++-ohjelma alkaa §main§-funktiosta ja päättyy, kun funktio palaa. HTML-tiedosto on puu, jonka selain lukee ylhäältä alas ja pitää muistissa niin kauan kuin välilehti on auki. Jos olet tottunut siihen, että kääntäjä hylkää puuttuvan sulun, totuttele tähän: selain yrittää korjata rikkinäisen HTML:n ja näyttää silti jotain. Siksi virhe ei aina näy kaatumisena. Se näkyy vääränä rakenteena.
 
->> Tunnisteella on alku ja loppu: §<p>§ aloittaa kappaleen ja §</p>§ lopettaa sen. Sisennys ei muuta tulosta. Se auttaa vain lukemaan, mikä tunniste on minkäkin sisällä.`,
-        en: `**HTML** describes the parts of a page. The browser reads the tags from top to bottom and draws their contents. §<!DOCTYPE html>§ says the file is modern HTML.
+## Tunniste
 
-§head§ is under the hood: language, character set and the tab name. §body§ is what a person sees. Characters are read as [[UTF-8|textsize]], so ä and ö do not break.
+Tunniste alkaa merkillä §<§ ja päättyy merkkiin §>§. Alkutunnisteessa on nimi, esimerkiksi §p§. Lopputunnisteessa on sama nimi ja kauttaviiva: §</p>§. Niiden välissä on sisältö. Sisältö voi olla tekstiä tai toisia tunnisteita. Silloin puhutaan sisäkkäisyydestä. Kappaleen sisällä voi olla vahvennus. Vahvennuksen sisällä ei pidä olla koko sivua.
 
->> A tag has a start and an end: §<p>§ opens a paragraph and §</p>§ closes it. Indentation does not change the result. It only helps you see which tag sits inside which.`,
+Jotkin tunnisteet eivät kääri sisältöä. §meta§, §img§ ja §input§ päättyvät alkutunnisteeseen. Niihin ei kirjoiteta lopputunnistetta. Attribuutti on nimi ja arvo alkutunnisteen sisällä: §lang="fi"§. Arvo on lainausmerkeissä. Attribuutti ei ole lapsi. Se on tiedon pala itse elementistä.
+
+Sisennys ei muuta puuta. Selain ei näe välilyöntejä rakenteena. Sisennät, jotta sinä näet, mikä elementti on minkäkin sisällä. Kun lopputunniste puuttuu, sisennyksestä näet sen ennen kuin selain arvaa puolestasi.
+
+## Dokumentin runko
+
+§<!DOCTYPE html>§ tiedoston ensimmäisenä rivinä kertoo, että tämä on nykyistä HTML:ää. Ilman sitä vanhat selaimet saattoivat vaihtaa yhteensopivuustilaan ja piirtää laatikoita eri tavalla. Kirjoita se aina.
+
+§html§ on puun juuri. §lang§ kertoo kielen. Suomeksi §lang="fi"§, englanniksi §lang="en"§. Ruudunlukija käyttää tätä ääntämykseen. Väärä kieli ei riko ulkoasua, mutta se rikkoo ääneen luetun sivun.
+
+§head§ on konepelti. Sinne kuuluvat merkistö, välilehden nimi, tyylitiedosto ja skripti. §body§ on se, minkä ihminen näkee: otsikot, kappaleet, kuvat ja lomakkeet. Älä laita näkyvää otsikkoa head-osaan. Älä laita §title§-elementtiä body-osaan ja odota, että se on sivun pääotsikko. title on välilehden teksti. Sivun pääotsikko on §h1§ bodyssa.
+
+## Merkistö
+
+§<meta charset="utf-8">§ sanoo, että tiedoston tavut ovat UTF-8-tekstiä. Ilman sitä ä ja ö voivat muuttua kahdeksi roskamerkiksi. [[Tekstin koko tavuina|textsize]] auttaa muistamaan, että merkki ei aina ole yksi tavu. Kirjoita charset heti head-osan alkuun, ennen muita elementtejä, jotta selain ei ehdi arvata väärin.
+
+Tiedosto kannattaa tallentaa samalla koodauksella. Editori, joka tallentaa vanhalla Windows-koodauksella, ja HTML, joka väittää olevansa UTF-8, riitelevät. Silloin vika ei ole tunnisteessa vaan tiedoston tavuissa.
+
+## Miten luet esimerkin
+
+Esimerkki on kokonainen sivu, pienin järkevä sellainen.
+
+- DOCTYPE kertoo tilan.
+- html lang="fi" nimeää kielen.
+- head sisältää merkistön ja välilehden nimen *Kurssisivu*.
+- body sisältää otsikon ja yhden kappaleen.
+
+Selain näyttää bodyn. Välilehdessä lukee title. Jos näet vain sanan Ohjelmointi ja kappaleen, sivu toimii. Jos näet tunnisteet tekstinä, tiedosto ei ole auki selaimessa vaan editorissa, tai palvelin kertoo tiedoston olevan pelkkää tekstiä.
+
+>> Lopputunniste sulkee sen elementin, jonka nimi siinä on, ei "viimeksi avattua jollakin tavalla". Kun sisäkkäisyys menee ristiin, selain korjaa puun eikä kerro siitä kääntäjän virheenä. Tarkista rakenne, älä vain sitä miltä sivu sattuu näyttämään.
+
+HTML on kurssin ensimmäinen kieli, koska CSS tarvitsee elementtejä joita tyylittää ja JavaScript tarvitsee elementtejä joita etsiä. React myöhemmin palauttaa tätä samaa puuta. Jos puu on epäselvä jo tässä, myöhemmät kielet tuntuvat taikuudelta. Ne eivät ole. Ne käsittelevät näitä tunnisteita.`,
+        en: `## HTML is not a program
+
+**HTML** describes the parts of a page. It does not calculate, loop or return a value. A C++ program starts at §main§ and ends when that function returns. An HTML file is a tree the browser reads from top to bottom and keeps for as long as the tab is open. If you are used to a compiler rejecting a missing brace, get used to this: the browser tries to repair broken HTML and still shows something. An error does not always look like a crash. It looks like the wrong structure.
+
+## A tag
+
+A tag starts with §<§ and ends with §>§. The opening tag has a name, for example §p§. The closing tag has the same name and a slash: §</p>§. Between them is the content. The content may be text or other tags. That is nesting. A paragraph may contain a strong word. A strong word should not contain the whole page.
+
+Some tags do not wrap content. §meta§, §img§ and §input§ end at the opening tag. You do not write a closing tag for them. An attribute is a name and a value inside the opening tag: §lang="fi"§. The value is in quotes. An attribute is not a child. It is a fact about the element itself.
+
+Indentation does not change the tree. The browser does not see spaces as structure. You indent so that you can see which element sits inside which. When a closing tag is missing, the indent shows it before the browser guesses for you.
+
+## The skeleton
+
+§<!DOCTYPE html>§ on the first line says this is modern HTML. Without it, old browsers could switch into a compatibility mode and draw boxes differently. Always write it.
+
+§html§ is the root of the tree. §lang§ names the language. Finnish is §lang="fi"§, English is §lang="en"§. A screen reader uses this for pronunciation. The wrong language does not break the layout, but it breaks the page when it is read aloud.
+
+§head§ is under the hood. Character set, the tab name, the stylesheet and the script belong there. §body§ is what a person sees: headings, paragraphs, pictures and forms. Do not put a visible heading in the head. Do not put the §title§ element in the body and expect it to be the page's main heading. title is the tab text. The page's main heading is an §h1§ in the body.
+
+## The character set
+
+§<meta charset="utf-8">§ says the bytes of the file are UTF-8 text. Without it, ä and ö can turn into two garbage characters. [[Text size in bytes|textsize]] is a reminder that a character is not always one byte. Write charset at the start of the head, before other elements, so the browser does not guess wrong first.
+
+Save the file in the same encoding. An editor that saves old Windows bytes, and HTML that claims to be UTF-8, disagree. Then the bug is not the tag. It is the bytes of the file.
+
+## How to read the sample
+
+The sample is a whole page, the smallest one that still makes sense.
+
+- DOCTYPE sets the mode.
+- html lang="fi" names the language.
+- head holds the character set and the tab name *Kurssisivu*.
+- body holds a heading and one paragraph.
+
+The browser shows the body. The tab shows the title. If you see only the word Ohjelmointi and the paragraph, the page works. If you see the tags as text, the file is open in an editor, or the server says the file is plain text.
+
+>> A closing tag closes the element whose name it carries, not "whatever was opened most recently in some sense". When nesting crosses, the browser repairs the tree and does not report it as a compiler error. Check the structure, not only how the page happens to look.
+
+HTML is the first language on this course because CSS needs elements to style and JavaScript needs elements to find. React later returns this same tree. If the tree is unclear already here, the later languages feel like magic. They are not. They handle these tags.`,
       },
       tags: ["html", "doctype", "head", "body", "tunniste", "tag"],
     },
@@ -76,22 +151,66 @@ Mittaa jännite ennen kuin vaihdat vastuksen.
 Välineet
 Tarvitset yleismittarin ja johdot.`,
       theory: {
-        fi: `**Otsikko** kertoo rakenteen. §h1§ on koko sivun aihe. §h2§ jakaa sen osiin ja §h3§ osan pienempiin kohtiin. Älä valitse numeroa sen mukaan, miltä teksti näyttää. Numero kertoo tason.
+        fi: `## Otsikko on rakenne, ei koko
 
-**Kappale** §p§ on yksi ajatus. Selain lisää kappaleiden väliin tyhjää. Rivinvaihto tekstin keskellä ei vielä aloita uutta kappaletta. Siihen on §<br>§, mutta yleensä uusi §p§ on selkeämpi.
+**Otsikko** kertoo, missä kohtaa sivun jäsentelyä ollaan. §h1§ on koko sivun aihe. §h2§ jakaa aiheen osiin. §h3§ jakaa osan kohdiksi. Numerot jatkuvat §h6§ asti. Älä valitse numeroa sen mukaan, että haluat isomman fontin. Fontin koko on CSS:n tehtävä. Numero on taso, samaan tapaan kuin luvun ja alaluvun numerointi raportissa.
 
->> §strong§ tarkoittaa, että sana on tärkeä. §em§ tarkoittaa painotusta, kuten äänenpainoa. Myöhemmin CSS voi näyttää ne lihavoituna tai kursiivina, mutta merkitys on jo HTML:ssä.`,
-        en: `A **heading** tells the structure. §h1§ is the subject of the whole page. §h2§ splits it into parts and §h3§ splits a part into smaller points. Do not pick the number by how big you want the text. The number is the level.
+Yksi §h1§ sivua kohti riittää. Toinen h1 saa sivun näyttämään siltä kuin siinä olisi kaksi eri dokumenttia. Älä hyppää tasojen yli, koska h4 sattuu näyttämään sopivalta. Ruudunlukija rakentaa otsikoista sisällysluettelon. Hyppy h1:stä h4:ään on puuttuva luku.
 
-A **paragraph** §p§ is one thought. The browser adds space between paragraphs. A line break in the file does not start a new paragraph. §<br>§ does that, but a new §p§ is usually clearer.
+## Kappale
 
->> §strong§ means the word matters. §em§ means emphasis, like stress in speech. CSS can later show them bold or italic, but the meaning is already in the HTML.`,
+**Kappale** §p§ on yksi ajatus. Selain lisää kappaleiden väliin tyhjää. Rivinvaihto tiedostossa ei aloita uutta kappaletta. Selain sulauttaa peräkkäiset välilyönnit ja rivinvaihdot yhdeksi välilyönniksi tekstin sisällä. Jos haluat pakotetun rivin saman ajatuksen sisällä, käytä §br§. Useimmiten uusi §p§ on selkeämpi, koska se on oma elementti johon voi myöhemmin viitata.
+
+Älä tee kappaleita pelkillä §br§-merkeillä. Silloin sivulla ei ole kappaleita, on vain yksi pitkä teksti ja pakotettuja rivejä. CSS ei voi erottaa ajatuksia, joita ei ole merkitty.
+
+## Merkitys ja ulkoasu
+
+§strong§ tarkoittaa, että sana on tärkeä sisällön kannalta. §em§ tarkoittaa painotusta, kuten äänenpainoa lauseessa. Selain näyttää ne oletuksena lihavoituna ja kursiivina, mutta merkitys on elementissä. Myöhemmin CSS voi näyttää strong-sanan värillä. Merkitys säilyy, vaikka ulkoasu vaihtuisi.
+
+§b§ ja §i§ ovat heikompia. Ne sanovat lähinnä "piirrä lihavoituna" ja "piirrä kursiivina" ilman vahvaa painotusta. Kurssilla käytä strong ja em, kun haluat merkityksen. Käytä CSS:ää, kun haluat vain ulkoasun.
+
+Tavallinen teksti ilman tunnistetta bodyssa toimii, mutta se ei ole kappale. Kääri lauseet §p§-elementtiin, jotta rakenteessa on solmu eikä irtonaisia merkkejä.
+
+## Esimerkki
+
+§h1§ *Laboratorio* on sivun aihe. Ensimmäinen kappale kertoo järjestyksen: mittaa ennen kuin vaihdat vastuksen. §h2§ *Välineet* aloittaa osan. Sen kappaleessa §strong§ korostaa yleismittarin, koska ilman sitä ohjetta ei voi tehdä. Tämä on pieni sivu, mutta tasot ovat jo oikein: h1, sitten h2, ei toisinpäin.
+
+>> Älä käytä otsikkoa napin tavoin äläkä nappia otsikon tavoin. Otsikko ei lähetä lomaketta. Painike ei ole sisällysluettelon rivi. Jos teet otsikosta ison värillisen laatikon CSS:llä, se saa näyttää painikkeelta vain jos se on oikeasti linkki tai painike.
+
+Kun kirjoitat raportin sivuksi, lue pelkät otsikot peräkkäin. Jos niistä ei ymmärrä sivun kulkua, rakenne on kesken vaikka kappaleet olisivat hyviä. CSS ei korjaa otsikkotasoa. Se vain suurentaa sen tekstin, jonka taso on jo väärä.`,
+        en: `## A heading is structure, not size
+
+A **heading** says where you are in the outline of the page. §h1§ is the subject of the whole page. §h2§ splits the subject into parts. §h3§ splits a part into points. The numbers go on to §h6§. Do not pick the number because you want a bigger font. Font size is CSS. The number is the level, the same way a report numbers a chapter and a section.
+
+One §h1§ per page is enough. A second h1 makes the page look like two documents. Do not skip levels because h4 happens to look right. A screen reader builds a table of contents from the headings. A jump from h1 to h4 is a missing chapter.
+
+## A paragraph
+
+A **paragraph** §p§ is one thought. The browser adds space between paragraphs. A line break in the file does not start a new paragraph. The browser collapses spaces and line breaks inside text into a single space. If you need a forced break inside the same thought, use §br§. Most of the time a new §p§ is clearer, because it is its own element you can point at later.
+
+Do not build paragraphs out of §br§ tags alone. Then the page has no paragraphs, only one long run of text and forced breaks. CSS cannot separate thoughts that were never marked.
+
+## Meaning and look
+
+§strong§ means the word matters for the content. §em§ means emphasis, like stress in a sentence. The browser shows them bold and italic by default, but the meaning is the element. Later CSS may show a strong word in a color. The meaning stays when the look changes.
+
+§b§ and §i§ are weaker. They mostly say "draw this bold" and "draw this italic" without strong emphasis. On this course use strong and em when you want the meaning. Use CSS when you only want the look.
+
+Loose text in the body with no tag still shows, but it is not a paragraph. Wrap sentences in a §p§ so the structure has a node, not stray characters.
+
+## The sample
+
+The §h1§ *Laboratorio* is the subject of the page. The first paragraph gives the order: measure before you change the resistor. The §h2§ *Välineet* starts a part. In its paragraph §strong§ marks the multimeter, because the instruction cannot be followed without it. The page is small, and the levels are already right: h1, then h2, not the other way around.
+
+>> Do not use a heading as a button, and do not use a button as a heading. A heading does not submit a form. A button is not a row in the table of contents. If CSS turns a heading into a big colored box, it may look like a button only when it is actually a link or a button.
+
+When you turn a report into a page, read the headings alone, in order. If they do not tell the path of the page, the structure is unfinished even when the paragraphs are good. CSS does not fix a heading level. It only enlarges text whose level is already wrong.`,
       },
       tags: ["h1", "p", "strong", "em", "otsikko", "heading"],
     },
     {
       id: "linkki",
-      topic: "ohjaus",
+      topic: "perusteet",
       title: { fi: "Linkit", en: "Links" },
       blurb: {
         fi: "a-tunniste vie toiselle sivulle. href on osoite. Linkin tekstin pitää kertoa, minne se vie.",
@@ -113,16 +232,82 @@ A **paragraph** §p§ is one thought. The browser adds space between paragraphs.
       output: `Lue mittausohje ennen työtä.
 Kurssin kaavasto`,
       theory: {
-        fi: `**Linkki** on §a§-tunniste, jonka §href§-attribuutti on kohde. Ilman href-arvoa teksti ei ole linkki. Näkyvä teksti on tunnisteen välissä, ei osoitteen sisällä.
+        fi: `## Linkki on osoite, ei koriste
 
-Osoite voi olla suhteellinen tai täysi. §ohje.html§ tarkoittaa tiedostoa samassa kansiossa. §../ohje.html§ nousee yhden kansion ylös. Täysi osoite alkaa §https://§ ja nimeää koko palvelimen.
+**Linkki** on §a§-elementti, jonka §href§ kertoo minne siirrytään. Ilman href-arvoa sana ei ole linkki. Se on pelkkä teksti, jota ei voi avata. Näkyvä teksti kirjoitetaan tunnisteiden väliin. Osoite ei ole se teksti, jonka ihminen lukee. Esimerkissä sana *mittausohje* vie tiedostoon §ohje.html§. Lukija näkee ohjeen nimen, ei tiedostonimeä.
 
->> Älä kirjoita linkin tekstiksi *klikkaa tästä*. Kirjoita kohteen nimi, esimerkiksi *mittausohje*. Silloin linkin ymmärtää myös ilman ympäröivää lausetta.`,
-        en: `A **link** is an §a§ tag whose §href§ attribute is the target. Without href the text is not a link. The visible text sits between the tags, not inside the address.
+C++-ohjelmassa siirtymä olisi funktion kutsu tai tiedoston avaus polulla. HTML:ssa et kutsu funktiota. Selain avaa osoitteen, kun käyttäjä aktivoi linkin hiirellä tai näppäimistöllä. Enter näppäimistöltä toimii, koska elementti on oikea linkki.
 
-An address can be relative or full. §ohje.html§ means a file in the same folder. §../ohje.html§ goes up one folder. A full address starts with §https://§ and names the whole server.
+## Suhteellinen ja täysi osoite
 
->> Do not write *click here* as the link text. Write the name of the target, for example *measurement guide*. Then the link makes sense even without the sentence around it.`,
+Suhteellinen osoite lasketaan siitä tiedostosta, jossa linkki on.
+
+- §ohje.html§ on samassa kansiossa.
+- §mittaus/ohje.html§ on alikansiossa.
+- §../ohje.html§ nousee yhden kansion ylös.
+- §/ohje.html§ alkaa sivuston juuresta, ei nykyisestä kansiosta.
+
+Täysi osoite alkaa §https://§ ja nimeää palvelimen. §https://example.edu/kaavasto§ toimii, vaikka sivu siirtyisi toiseen kansioon. Suhteellinen osoite hajoaa, jos tiedosto vaihtaa kansiota etkä päivitä linkkiä. Kurssin sisäisissä sivuissa suhteellinen osoite on yleensä oikea. Toiseen sivustoon tarvitaan täysi osoite.
+
+§mailto:nimi@example.edu§ avaa sähköpostiohjelman. §tel:+358401234567§ avaa puhelun puhelimessa. Ne ovat yhä href-arvoja, eivät omia elementtejä.
+
+## Uusi välilehti ja lataus
+
+§target="_blank"§ avaa kohteen uuteen välilehteen. Lisää silloin §rel="noopener"§, jotta uusi sivu ei saa kahvaa takaisin sinun sivuusi. Älä avaa joka linkkiä uuteen välilehteen. Käyttäjä kadottaa paluupolun. Uusi välilehti sopii lähteeseen, jonka halutaan jäävän auki työn alle.
+
+§download§ ehdottaa, että selain tallentaa tiedoston avaamisen sijaan. Se toimii luotettavasti saman sivuston tiedostoille. Toisen palvelimen tiedostoa selain ei aina suostu lataamaan tällä attribuutilla.
+
+## Teksti
+
+Linkin tekstin pitää kertoa kohde ilman ympäröivää lausetta. *Mittausohje* toimii listassa yksinään. *Klikkaa tästä* ei kerro mitään, kun ruudunlukija lukee pelkät linkit. Älä toista osoitetta tekstinä, ellei osoite itse ole se tieto jonka haluat näyttää, kuten lähdeviitteessä.
+
+Kuva voi olla linkin sisältö. Silloin kuvan §alt§ on linkin teksti. Tyhjä alt kuvallisessa linkissä tekee linkistä nimettömän.
+
+## Esimerkki
+
+Ensimmäinen kappale linkittää saman kansion ohjeeseen keskellä lausetta. Toinen kappale on kokonaan linkki toiselle sivustolle. Molemmissa href on osoite ja välissä oleva teksti on nimi. Jos ohje.html puuttuu, selain näyttää virhesivun. HTML ei tarkista tiedoston olemassaoloa etukäteen, toisin kuin C++-kääntäjä joka voi huomata puuttuvan otsaketiedoston vain jos jokin työkalu sen tarkistaa. Selain huomaa puutteen vasta pyynnön lähtiessä.
+
+>> Älä käytä linkkiä toimintoon, joka muuttaa dataa, kuten "poista mittaus". Linkin saa avata vahingossa, esikatsella ja jättää hakukoneen seurattavaksi. Poisto on lomakkeen painike. Linkki vain vie paikasta toiseen.
+
+Kun sivuja on useita, pidä nimet tiedostoissa englanninkielisinä ja pieninä, kuten §guide.html§, jos projekti on jaettu. Näkyvä teksti saa olla suomeksi. Osoite on osa ohjelmaa. Teksti on käyttöliittymää.`,
+        en: `## A link is an address, not decoration
+
+A **link** is an §a§ element whose §href§ says where to go. Without href the word is not a link. It is only text, and it cannot be opened. The visible text sits between the tags. The address is not the text a person reads. In the sample the word *mittausohje* goes to the file §ohje.html§. The reader sees the name of the guide, not the file name.
+
+In a C++ program a jump would be a function call or opening a file by path. In HTML you do not call a function. The browser opens the address when the user activates the link with a mouse or the keyboard. Enter works from the keyboard because the element is a real link.
+
+## Relative and full addresses
+
+A relative address is resolved from the file that contains the link.
+
+- §ohje.html§ is in the same folder.
+- §mittaus/ohje.html§ is in a subfolder.
+- §../ohje.html§ goes up one folder.
+- §/ohje.html§ starts at the site root, not at the current folder.
+
+A full address starts with §https://§ and names the server. §https://example.edu/kaavasto§ still works if the page moves to another folder. A relative address breaks if the file changes folder and you do not update the link. Inside a course, a relative address is usually right. Another site needs a full address.
+
+§mailto:name@example.edu§ opens a mail program. §tel:+358401234567§ starts a call on a phone. They are still href values, not their own elements.
+
+## A new tab and a download
+
+§target="_blank"§ opens the target in a new tab. Add §rel="noopener"§ then, so the new page does not get a handle back to yours. Do not open every link in a new tab. The user loses the way back. A new tab fits a source you want to keep open under the work.
+
+§download§ suggests that the browser save the file instead of showing it. It is reliable for files on the same site. A browser will not always download another server's file because of this attribute.
+
+## The text
+
+The link text has to name the target without the sentence around it. *Measurement guide* works alone in a list. *Click here* says nothing when a screen reader reads only the links. Do not repeat the address as the text, unless the address itself is the information you want to show, as in a citation.
+
+A picture may be the content of a link. Then the image's §alt§ is the link text. An empty alt on a linked image makes a nameless link.
+
+## The sample
+
+The first paragraph links to a guide in the same folder, in the middle of a sentence. The second paragraph is entirely a link to another site. In both, href is the address and the text between the tags is the name. If ohje.html is missing, the browser shows an error page. HTML does not check that the file exists ahead of time. The browser notices the gap only when the request leaves.
+
+>> Do not use a link for an action that changes data, such as "delete measurement". A link can be opened by accident, prefetched, and followed by a search engine. Deletion is a form button. A link only moves from one place to another.
+
+When there are many pages, keep file names in English and lowercase, such as §guide.html§, if the project is shared. The visible text may be Finnish. The address is part of the program. The text is the interface.`,
       },
       tags: ["a", "href", "linkki", "link", "url"],
     },
@@ -199,40 +384,6 @@ Each item is its own §li§. Do not put two things in one item with a line break
 >> The browser draws the bullet or the number itself. Do not type a number at the start of the text when you use §ol§. Otherwise the number shows twice.`,
       },
       tags: ["ul", "ol", "li", "lista", "list"],
-    },
-    {
-      id: "lomake",
-      topic: "ohjaus",
-      title: { fi: "Lomake", en: "A form" },
-      blurb: {
-        fi: "form kokoaa kentät. label kertoo, mitä kenttään kirjoitetaan. button lähettää lomakkeen.",
-        en: "form gathers the fields. label says what to type. button sends the form.",
-      },
-      points: [
-        { fi: "for ja id yhdistävät nimikkeen kenttään.", en: "for and id connect the label to the field." },
-        { fi: "type=\"number\" pyytää lukua, type=\"text\" tekstiä.", en: "type=\"number\" asks for a number, type=\"text\" for text." },
-      ],
-      file: "form.html",
-      code: `<form>
-  <label for="voltage">Jännite (V)</label>
-  <input id="voltage" name="voltage" type="number">
-  <button type="submit">Laske</button>
-</form>`,
-      output: `Jännite (V)  [    ]
-[Laske]`,
-      theory: {
-        fi: `**Lomake** kerää käyttäjän antaman tiedon. §input§ on kenttä. §label§ on sen nimi. Yhdistä ne: nimikkeen §for§ on sama teksti kuin kentän §id§. Silloin nimikkeen napsautus vie kirjoituskohdan kenttään.
-
-§name§ on nimi, jolla vastaus lähetetään. §id§ on nimi sivun sisällä. Ne saavat olla samat, mutta ne ovat eri asiat. §type§ valitsee, millaista vastausta pyydetään.
-
->> §button type="submit"§ lähettää lomakkeen. Ilman type-arvoa painike saattaa tehdä jotain muuta, jos sivuun lisätään myöhemmin komentosarja. Kirjoita type näkyviin.`,
-        en: `A **form** collects what the user types. §input§ is a field. §label§ is its name. Connect them: the label's §for§ is the same text as the field's §id§. Then clicking the label puts the cursor in the field.
-
-§name§ is the name used when the answer is sent. §id§ is the name inside the page. They may match, but they are different jobs. §type§ chooses what kind of answer you want.
-
->> §button type="submit"§ sends the form. Without type, the button may do something else once a script is added later. Write the type out.`,
-      },
-      tags: ["form", "input", "label", "button", "lomake"],
     },
     {
       id: "rakenne",
@@ -354,52 +505,7 @@ Piiri B  5 V`,
       },
       tags: ["audio", "video", "figure", "figcaption", "media"],
     },
-    {
-      id: "syotteet",
-      topic: "ohjaus",
-      title: { fi: "Kenttien tyypit", en: "Field types" },
-      blurb: {
-        fi: "inputin type valitsee, mitä käyttäjältä kysytään. select on lista, textarea on useampi rivi.",
-        en: "The type of an input chooses what you ask from the user. select is a list, textarea is several lines.",
-      },
-      points: [
-        { fi: "fieldset ja legend ryhmittelevät samaan asiaan kuuluvat kentät.", en: "fieldset and legend group fields that belong to the same thing." },
-        { fi: "required estää lähetyksen, jos kenttä on tyhjä.", en: "required blocks sending when the field is empty." },
-      ],
-      file: "inputs.html",
-      code: `<form>
-  <label for="name">Nimi</label>
-  <input id="name" name="name" type="text" required>
-  <label for="date">Päivä</label>
-  <input id="date" name="date" type="date">
-  <label for="course">Kurssi</label>
-  <select id="course" name="course">
-    <option value="ohm">Ohm</option>
-    <option value="verkko">Verkko</option>
-  </select>
-  <label for="note">Huomio</label>
-  <textarea id="note" name="note"></textarea>
-  <button type="submit">Tallenna</button>
-</form>`,
-      output: `Nimi [____]
-Päivä [kalenteri]
-Kurssi [Ohm v]
-Huomio [      ]
-[Tallenna]`,
-      theory: {
-        fi: `**Kentän tyyppi** kertoo selaimelle, mitä vastaus on. §type="text"§ on yksi rivi tekstiä. §type="number"§ pyytää lukua. §type="date"§ avaa kalenterin. §type="email"§ ja §type="password"§ muuttavat näppäimistöä ja tarkistusta. Tyyppi ei vielä tallenna mitään. Se vain auttaa käyttäjää antamaan oikean muodon.
-
-§select§ on valmiiden vaihtoehtojen lista. Jokainen §option§ on yksi vaihtoehto, ja sen §value§ on se arvo, joka lähetetään. Näkyvä teksti voi olla pidempi kuin value. §textarea§ on vapaa teksti, joka saa viedä useita rivejä.
-
->> §fieldset§ piirtää ryhmän ympärille kehyksen ja §legend§ nimeää sen, esimerkiksi *Mittaus*. §required§ estää lomakkeen lähetyksen, jos kenttä on tyhjä. Se ei korvaa tarkistusta palvelimella, mutta se pysäyttää tyhjän lähetyksen heti.`,
-        en: `A **field type** tells the browser what the answer is. §type="text"§ is one line of text. §type="number"§ asks for a number. §type="date"§ opens a calendar. §type="email"§ and §type="password"§ change the keyboard and the check. The type does not save anything yet. It only helps the user give the right shape.
-
-§select§ is a list of ready choices. Each §option§ is one choice, and its §value§ is the value that gets sent. The visible text may be longer than the value. §textarea§ is free text that may take several lines.
-
->> §fieldset§ draws a frame around a group and §legend§ names it, for example *Measurement*. §required§ blocks sending the form when the field is empty. It does not replace a check on the server, but it stops an empty send immediately.`,
-      },
-      tags: ["input", "select", "textarea", "fieldset", "required", "lomake"],
-    },
+    ...htmlFormLessons,
     {
       id: "head",
       topic: "rakenne",
@@ -442,6 +548,13 @@ Huomio [      ]
       tags: ["head", "meta", "link", "script", "viewport", "charset"],
     },
   ],
+};
+
+const html: Language = {
+  ...htmlBase,
+  lessons: htmlBase.lessons.map((lesson) =>
+    HTML_COURSE[lesson.id] ? { ...lesson, theory: HTML_COURSE[lesson.id] } : lesson,
+  ),
 };
 
 export { html };
