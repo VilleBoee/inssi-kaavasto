@@ -113,7 +113,7 @@ export function ProgrammingLibrary({
 
   if (groups.length === 0) {
     return (
-      <div className="rounded-lg border border-line bg-paper px-6 py-14 text-center">
+      <div className="rounded-xl border border-line bg-paper px-6 py-16 text-center">
         <p className="text-lg font-semibold">{t(locale, "Ei esimerkkejä")}</p>
         <p className="mt-2 text-pretty text-muted">{t(locale, "Haulla ei löytynyt esimerkkejä.")}</p>
       </div>
@@ -124,23 +124,21 @@ export function ProgrammingLibrary({
     <div className="flex flex-col gap-8">
       {groups.map((group) => (
         <section key={group.key}>
-          <h2 className="mb-3 text-sm font-medium">
+          <h2 className="mb-3 flex items-baseline gap-2 text-sm">
             <span className="text-muted">{group.language.name}</span>
-            <span className="px-2 text-primary" aria-hidden="true">
-              •
-            </span>
-            {group.topic}
+            <span className="text-control" aria-hidden="true">/</span>
+            <span className="font-medium">{group.topic}</span>
           </h2>
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="overflow-hidden rounded-xl border border-line bg-paper">
             {group.items.map((lesson) => (
-              <li key={lesson.id}>
+              <li key={lesson.id} className="border-b border-line last:border-b-0">
                 <button
                   type="button"
                   onClick={() => onOpen(lessonKey(group.language.id, lesson.id))}
-                  className="flex h-full w-full flex-col gap-2 rounded-lg border border-line bg-paper p-4 text-left shadow-sm"
+                  className="flex w-full flex-col gap-1 px-4 py-3.5 text-left hover:bg-bg"
                 >
-                  <span className="font-mono text-xs tracking-widest text-primary uppercase">{lesson.file}</span>
-                  <span className="text-lg leading-snug font-semibold">{tx(locale, lesson.title)}</span>
+                  <span className="font-mono text-xs text-muted">{lesson.file}</span>
+                  <span className="text-lg leading-snug">{tx(locale, lesson.title)}</span>
                   <span className="text-sm text-pretty text-muted">{tx(locale, lesson.blurb)}</span>
                 </button>
               </li>
@@ -178,9 +176,9 @@ export function ProgrammingLesson({
 
   if (!found) {
     return (
-      <div className="rounded-lg border border-line bg-paper px-6 py-14 text-center">
+      <div className="rounded-xl border border-line bg-paper px-6 py-16 text-center">
         <p className="text-lg font-semibold">{t(locale, "Ei esimerkkejä")}</p>
-        <button type="button" onClick={onBack} className="mt-5 h-11 rounded-md bg-primary-fill px-4 text-sm font-medium text-white">
+        <button type="button" onClick={onBack} className="mt-5 h-11 rounded-md bg-primary-fill px-4 text-sm font-medium text-on-primary">
           {t(locale, "Kaikki esimerkit")}
         </button>
       </div>
@@ -217,26 +215,26 @@ export function ProgrammingLesson({
       </button>
 
       <header className="flex flex-col gap-3">
-        <p className="font-mono text-xs tracking-widest text-primary uppercase">
+        <p className="font-mono text-xs tracking-wide text-muted uppercase">
           {language.name}
           <span className="px-2" aria-hidden="true">
-            •
+            /
           </span>
           {topicLabel(lesson.topic, locale)}
         </p>
-        <h2 className="text-3xl font-semibold tracking-tight">{tx(locale, lesson.title)}</h2>
+        <h2 className="text-4xl tracking-tight">{tx(locale, lesson.title)}</h2>
         <p className="text-pretty text-muted">{tx(locale, lesson.blurb)}</p>
       </header>
 
       {lesson.theory ? (
-        <section className="rounded-lg border border-line bg-paper px-4 py-4">
-          <h3 className="mb-3 font-mono text-xs tracking-widest text-primary uppercase">{t(locale, "Teoria")}</h3>
+        <section>
+          <h3 className="mb-3 font-display text-2xl">{t(locale, "Teoria")}</h3>
           <RichText text={tx(locale, lesson.theory)} />
         </section>
       ) : null}
 
-      <section className="rounded-lg border border-line bg-paper px-4 py-3">
-        <h3 className="mb-2 font-mono text-xs tracking-widest text-muted uppercase">{t(locale, "Pidä mielessä")}</h3>
+      <section className="rounded-xl border border-line bg-paper px-4 py-4">
+        <h3 className="mb-2 text-sm font-medium text-muted">{t(locale, "Pidä mielessä")}</h3>
         <ul className="flex flex-col gap-2 text-sm">
           {lesson.points.map((point) => (
             <li key={point.fi} className="text-pretty">
@@ -246,7 +244,7 @@ export function ProgrammingLesson({
         </ul>
       </section>
 
-      <section className="code-surface overflow-hidden rounded-lg">
+      <section className="code-surface overflow-hidden rounded-xl">
         <div className="code-line flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
           <h3 className="code-muted font-mono text-xs tracking-widest uppercase">{lesson.file}</h3>
           <div className="flex flex-wrap gap-2">
@@ -255,7 +253,7 @@ export function ProgrammingLesson({
                 type="button"
                 onClick={() => void run()}
                 disabled={running}
-                className="flex h-11 items-center gap-2 rounded-md bg-primary-fill px-3 text-sm font-medium text-white disabled:opacity-60"
+                className="flex h-11 items-center gap-2 rounded-md bg-primary-fill px-3 text-sm font-medium text-on-primary disabled:opacity-60"
               >
                 <Play className="size-4" aria-hidden="true" />
                 {running ? t(locale, "Ajetaan") : t(locale, "Suorita")}
@@ -296,8 +294,8 @@ export function ProgrammingLesson({
       </section>
 
       {language.runnable || lesson.output || lesson.preview ? (
-        <section className="overflow-hidden rounded-lg border border-line bg-paper">
-          <h3 className="border-b border-line px-4 py-3 font-mono text-xs tracking-widest text-primary uppercase">
+        <section className="overflow-hidden rounded-xl border border-line bg-paper">
+          <h3 className="border-b border-line px-4 py-3 text-sm font-medium text-muted">
             {lesson.preview ? t(locale, "Esikatselu") : language.runnable ? t(locale, "Tuloste") : t(locale, "Odotettu tuloste")}
           </h3>
           {lesson.preview ? (
@@ -344,7 +342,7 @@ export function ProgrammingLesson({
           <button
             type="button"
             onClick={() => onOpen(lessonKey(language.id, next.id))}
-            className="h-11 rounded-md bg-primary-fill px-3 text-sm text-white"
+            className="h-11 rounded-md bg-primary-fill px-3 text-sm text-on-primary"
           >
             {tx(locale, next.title)}
           </button>

@@ -69,7 +69,7 @@ function Inline({ text }: { text: string }) {
         if (piece.kind === "italic") return <em key={index}>{piece.value}</em>;
         if (piece.kind === "code") {
           return (
-            <code key={index} className="rounded bg-bg px-1 font-mono text-sm text-primary">
+            <code key={index} className="rounded bg-callout px-1 py-0.5 font-mono text-sm text-callout-ink">
               {piece.value}
             </code>
           );
@@ -136,14 +136,14 @@ export function RichText({ text, className }: { text: string; className?: string
         }
         if (block.startsWith("### ")) {
           return (
-            <h4 key={index} className="mt-2 text-lg font-semibold tracking-tight">
+            <h4 key={index} className="mt-2 font-display text-lg">
               <Inline text={block.slice(4)} />
             </h4>
           );
         }
         if (block.startsWith("## ")) {
           return (
-            <h3 key={index} className="mt-3 text-xl font-semibold tracking-tight">
+            <h3 key={index} className="mt-4 font-display text-2xl">
               <Inline text={block.slice(3)} />
             </h3>
           );
@@ -151,7 +151,7 @@ export function RichText({ text, className }: { text: string; className?: string
         const callout = block.startsWith(">> ");
         const body = callout ? block.slice(3) : block;
         return (
-          <p key={index} className={callout ? "rounded-md border-l-4 border-primary bg-primary-soft px-3 py-2 text-ink" : undefined}>
+          <p key={index} className={callout ? "callout rounded-lg px-4 py-3" : undefined}>
             <Inline text={body} />
           </p>
         );

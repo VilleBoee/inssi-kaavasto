@@ -173,7 +173,7 @@ function FieldControl({
   const placeholder = input.placeholder ? t(locale, input.placeholder) : undefined;
   const inlineUnit = Boolean(unit && unit.length <= 8);
   const control =
-    "w-full rounded-md border border-control bg-paper text-base text-ink transition-colors duration-200";
+    "w-full rounded-md border border-line bg-bg text-base text-ink";
   return (
     <label className="flex flex-col gap-1.5">
       <span className="text-sm font-medium">
@@ -352,6 +352,8 @@ export function KaavastoApp() {
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.setAttribute("content", theme === "dark" ? "#121311" : "#f3f1ec");
     if (!ready) return;
     localStorage.setItem("kaavasto:theme", theme);
   }, [theme, ready]);
@@ -556,27 +558,47 @@ export function KaavastoApp() {
     <LocaleContext.Provider value={locale}>
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-20 border-b border-line bg-paper">
-        <div className={clsx("mx-auto flex w-full min-w-0 flex-col gap-2 px-4 py-2 lg:px-8", showWorkspace ? "max-w-screen-2xl" : "max-w-6xl")}>
-          <div className="flex min-w-0 items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2 lg:gap-3">
-              <span className="brand-mark grid size-9 shrink-0 place-items-center rounded-md font-mono text-lg lg:size-11 lg:text-xl">ƒ</span>
-              <div className="min-w-0">
-                <h1 className="truncate text-xl leading-none font-semibold lg:text-2xl">Kaavasto</h1>
-                <span className="hidden sm:block">
-                  <UpdatedStamp locale={locale} />
-                </span>
-              </div>
+        <div className={clsx("mx-auto w-full min-w-0 px-4 lg:px-8", showWorkspace ? "max-w-screen-2xl" : "max-w-6xl")}>
+          <div className="flex h-14 items-center gap-3">
+            <span className="brand-mark grid size-9 shrink-0 place-items-center rounded-md text-lg leading-none">ƒ</span>
+            <h1 className="truncate text-xl leading-none">Kaavasto</h1>
+            <div className="ml-3 hidden items-center gap-1 md:flex" role="tablist" aria-label={t(locale, "Osio")}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!programming}
+                onClick={() => showSection("kaavasto")}
+                className={clsx(
+                  "flex h-14 items-center gap-2 border-b-2 px-3 text-sm font-medium",
+                  !programming ? "border-primary text-ink" : "border-transparent text-muted",
+                )}
+              >
+                <BookOpen className="size-4" aria-hidden="true" />
+                {t(locale, "Kaavasto")}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={programming}
+                onClick={() => showSection("ohjelmointi")}
+                className={clsx(
+                  "flex h-14 items-center gap-2 border-b-2 px-3 text-sm font-medium",
+                  programming ? "border-primary text-ink" : "border-transparent text-muted",
+                )}
+              >
+                <Code2 className="size-4" aria-hidden="true" />
+                {t(locale, "Ohjelmointi")}
+              </button>
             </div>
-            <div className="flex shrink-0 items-center gap-1.5 lg:gap-3">
-              <p className="hidden font-mono text-sm text-muted tabular-nums lg:block">{countLabel}</p>
+            <div className="ml-auto flex shrink-0 items-center gap-1.5">
               {programming ? null : (
                 <button
                   type="button"
                   aria-pressed={wsOpen}
                   onClick={() => setWsOpen((open) => !open)}
                   className={clsx(
-                    "hidden h-11 items-center gap-2 rounded-md border px-3 text-sm font-medium lg:flex",
-                    wsOpen ? "border-primary bg-primary-soft text-primary" : "border-line bg-paper text-ink",
+                    "hidden h-10 items-center gap-2 rounded-md border px-3 text-sm font-medium lg:flex",
+                    wsOpen ? "border-primary bg-primary-soft text-ink" : "border-line bg-paper text-ink",
                   )}
                 >
                   <SquarePen className="size-4" aria-hidden="true" />
@@ -587,9 +609,9 @@ export function KaavastoApp() {
                 type="button"
                 onClick={() => setClearAsk(true)}
                 aria-label={t(locale, "Tyhjennä tallennus")}
-                className="hidden h-11 items-center rounded-md border border-line bg-bg px-3 text-sm font-medium text-ink lg:flex"
+                className="hidden size-10 place-items-center rounded-md border border-line text-muted lg:grid"
               >
-                {t(locale, "Tyhjennä tallennus")}
+                <Trash2 className="size-4" aria-hidden="true" />
               </button>
               <div className="flex rounded-md border border-line bg-bg p-0.5" role="group" aria-label={t(locale, "Kieli")}>
                 {(["fi", "en"] as const).map((code) => (
@@ -599,8 +621,8 @@ export function KaavastoApp() {
                     aria-pressed={locale === code}
                     onClick={() => setUiLocale(code)}
                     className={clsx(
-                      "h-11 rounded px-3 font-mono text-sm",
-                      locale === code ? "bg-primary-fill text-white" : "text-muted",
+                      "h-9 rounded px-2.5 font-mono text-sm",
+                      locale === code ? "bg-paper text-ink" : "text-muted",
                     )}
                   >
                     {code.toUpperCase()}
@@ -613,7 +635,7 @@ export function KaavastoApp() {
                   aria-pressed={theme === "light"}
                   aria-label={t(locale, "Vaalea")}
                   onClick={() => setTheme("light")}
-                  className={clsx("grid size-11 place-items-center rounded", theme === "light" ? "bg-primary-fill text-white" : "text-muted")}
+                  className={clsx("grid size-9 place-items-center rounded", theme === "light" ? "bg-paper text-ink" : "text-muted")}
                 >
                   <Sun className="size-4" aria-hidden="true" />
                 </button>
@@ -622,47 +644,22 @@ export function KaavastoApp() {
                   aria-pressed={theme === "dark"}
                   aria-label={t(locale, "Tumma")}
                   onClick={() => setTheme("dark")}
-                  className={clsx("grid size-11 place-items-center rounded", theme === "dark" ? "bg-primary-fill text-white" : "text-muted")}
+                  className={clsx("grid size-9 place-items-center rounded", theme === "dark" ? "bg-paper text-ink" : "text-muted")}
                 >
                   <Moon className="size-4" aria-hidden="true" />
                 </button>
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-2 lg:hidden">
-            <p className="shrink-0 font-mono text-xs text-muted tabular-nums">{countLabel}</p>
-            {programming ? null : (
-              <button
-                type="button"
-                aria-pressed={wsOpen}
-                onClick={() => setWsOpen((open) => !open)}
-                className={clsx(
-                  "flex h-9 min-w-0 flex-1 items-center justify-center gap-2 rounded-md border px-2 text-sm font-medium",
-                  wsOpen ? "border-ink bg-ink text-paper" : "border-line bg-bg text-ink",
-                )}
-              >
-                <SquarePen className="size-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">{t(locale, "Oma työtila")}</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setClearAsk(true)}
-              aria-label={t(locale, "Tyhjennä tallennus")}
-              className="grid size-9 shrink-0 place-items-center rounded-md border border-line bg-bg text-ink"
-            >
-              <Trash2 className="size-4" aria-hidden="true" />
-            </button>
-          </div>
-          <div className="grid grid-cols-2 gap-2" role="tablist" aria-label={t(locale, "Osio")}>
+          <div className="grid grid-cols-2 gap-2 pb-3 md:hidden" role="tablist" aria-label={t(locale, "Osio")}>
             <button
               type="button"
               role="tab"
               aria-selected={!programming}
               onClick={() => showSection("kaavasto")}
               className={clsx(
-                "flex h-9 items-center justify-center gap-2 rounded-md border text-sm font-medium lg:h-11",
-                !programming ? "border-primary bg-primary-soft text-primary" : "border-line bg-paper text-ink",
+                "flex h-11 items-center justify-center gap-2 rounded-md border text-sm font-medium",
+                !programming ? "border-primary bg-primary-soft text-ink" : "border-line bg-paper text-muted",
               )}
             >
               <BookOpen className="size-4" aria-hidden="true" />
@@ -674,38 +671,65 @@ export function KaavastoApp() {
               aria-selected={programming}
               onClick={() => showSection("ohjelmointi")}
               className={clsx(
-                "flex h-9 items-center justify-center gap-2 rounded-md border text-sm font-medium lg:h-11",
-                programming ? "border-primary bg-primary-soft text-primary" : "border-line bg-paper text-ink",
+                "flex h-11 items-center justify-center gap-2 rounded-md border text-sm font-medium",
+                programming ? "border-primary bg-primary-soft text-ink" : "border-line bg-paper text-muted",
               )}
             >
               <Code2 className="size-4" aria-hidden="true" />
               {t(locale, "Ohjelmointi")}
             </button>
           </div>
-          <label className="relative block">
-            <span className="sr-only">{programming ? t(locale, "Hae esimerkkejä") : t(locale, "Hae kaavoja")}</span>
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted" aria-hidden="true" />
-            <input
-              id="kaavasto-search"
-              className="h-11 w-full min-w-0 rounded-md border border-control bg-paper pr-4 pl-11 text-base text-ink"
-              placeholder={
-                programming
-                  ? t(locale, "Hae: silmukka, lista, osoitin…")
-                  : t(locale, "Hae: newton, tsiolkovski, aliverkko, epävarmuus…")
-              }
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </label>
+          <div className="flex items-center gap-2 pb-3 lg:hidden">
+            {programming ? null : (
+              <button
+                type="button"
+                aria-pressed={wsOpen}
+                onClick={() => setWsOpen((open) => !open)}
+                className={clsx(
+                  "flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-md border px-2 text-sm font-medium",
+                  wsOpen ? "border-primary bg-primary-soft text-ink" : "border-line bg-paper text-ink",
+                )}
+              >
+                <SquarePen className="size-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">{t(locale, "Oma työtila")}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setClearAsk(true)}
+              aria-label={t(locale, "Tyhjennä tallennus")}
+              className="grid size-11 shrink-0 place-items-center rounded-md border border-line bg-paper text-muted"
+            >
+              <Trash2 className="size-4" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="flex items-center gap-3 pb-3">
+            <label className="relative block min-w-0 flex-1">
+              <span className="sr-only">{programming ? t(locale, "Hae esimerkkejä") : t(locale, "Hae kaavoja")}</span>
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+              <input
+                id="kaavasto-search"
+                className="h-11 w-full min-w-0 rounded-md border border-line bg-bg pr-4 pl-10 text-base text-ink"
+                placeholder={
+                  programming
+                    ? t(locale, "Hae: silmukka, lista, osoitin…")
+                    : t(locale, "Hae: newton, tsiolkovski, aliverkko, epävarmuus…")
+                }
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </label>
+            <p className="hidden shrink-0 font-mono text-xs text-muted tabular-nums sm:block">{countLabel}</p>
+          </div>
         </div>
       </header>
       {clearAsk ? (
         <div className="fixed inset-0 z-50 grid place-items-center bg-ink/40 px-4" role="dialog" aria-modal="true" aria-labelledby="clear-storage-title">
-          <div className="w-full max-w-sm rounded-lg border border-line bg-paper p-5 shadow-sm">
-            <h2 id="clear-storage-title" className="text-lg font-semibold">{t(locale, "Haluatko poistaa tallennetut tiedot?")}</h2>
+          <div className="w-full max-w-sm rounded-xl border border-line bg-paper p-6">
+            <h2 id="clear-storage-title" className="text-2xl">{t(locale, "Haluatko poistaa tallennetut tiedot?")}</h2>
             <p className="mt-2 text-sm text-pretty text-muted">{t(locale, "Suosikit, kieli ja työtilat poistuvat tästä selaimesta.")}</p>
             <div className="mt-5 flex justify-end gap-2">
-              <button type="button" id="clear-cancel" onClick={() => setClearAsk(false)} className="h-11 rounded-md border border-control bg-paper px-3 text-sm">
+              <button type="button" id="clear-cancel" onClick={() => setClearAsk(false)} className="h-11 rounded-md border border-line bg-paper px-3 text-sm">
                 {t(locale, "Peruuta")}
               </button>
               <button
@@ -714,7 +738,7 @@ export function KaavastoApp() {
                   clearStorage();
                   setClearAsk(false);
                 }}
-                className="h-11 rounded-md bg-primary-fill px-3 text-sm font-medium text-white"
+                className="h-11 rounded-md bg-primary-fill px-3 text-sm font-medium text-on-primary"
               >
                 {t(locale, "Poista")}
               </button>
@@ -744,7 +768,7 @@ export function KaavastoApp() {
               </button>
             </div>
           ) : null}
-          <ul className={clsx("flex flex-col gap-1", navDocked && "sticky top-28 max-h-[calc(100dvh-8rem)] overflow-y-auto")}>
+          <ul className={clsx("flex flex-col gap-0.5", navDocked && "sticky top-32 max-h-[calc(100dvh-9rem)] overflow-y-auto pr-1")}>
             {programming
               ? [{ id: "kaikki", label: "Kaikki", short: "", count: lessonCount() }, ...LANGUAGES.map((language) => ({
                   id: language.id,
@@ -761,8 +785,8 @@ export function KaavastoApp() {
                         aria-pressed={selected}
                         onClick={() => selectProgLang(item.id)}
                         className={clsx(
-                          "flex h-11 w-full items-center gap-2 rounded-md px-3 text-left text-sm transition-colors duration-200",
-                          selected ? "bg-primary-soft font-medium text-primary" : "text-ink hover:bg-paper",
+                          "flex h-11 w-full items-center gap-2 rounded-md border-l-2 px-3 text-left text-sm",
+                          selected ? "border-primary bg-primary-soft font-medium text-ink" : "border-transparent text-ink hover:bg-paper",
                         )}
                       >
                         {item.id === "kaikki" ? (
@@ -771,7 +795,7 @@ export function KaavastoApp() {
                           <LanguageGlyph id={item.id} />
                         )}
                         <span className="flex-1">{item.id === "kaikki" ? t(locale, item.label) : item.label}</span>
-                        <span className={clsx("font-mono text-xs tabular-nums", selected ? "text-primary" : "text-muted")}>{item.count}</span>
+                        <span className="font-mono text-xs tabular-nums text-muted">{item.count}</span>
                       </button>
                       {topics.length > 0 ? (
                         <ul className="mt-1 mb-2 ml-5 flex flex-col gap-0.5 border-l border-line pl-2">
@@ -785,7 +809,7 @@ export function KaavastoApp() {
                                   onClick={() => selectProgTopic(topic.id)}
                                   className={clsx(
                                     "flex h-10 w-full items-center gap-2 rounded-md px-2 text-left text-sm",
-                                    topicOn ? "bg-primary-soft font-medium text-primary" : "text-muted hover:bg-paper hover:text-ink",
+                                    topicOn ? "bg-primary-soft font-medium text-ink" : "text-muted hover:bg-paper hover:text-ink",
                                   )}
                                 >
                                   <span className="flex-1">{topic.label}</span>
@@ -814,13 +838,13 @@ export function KaavastoApp() {
                         aria-pressed={selected}
                         onClick={() => selectFilter(item.id)}
                         className={clsx(
-                          "flex h-11 w-full items-center gap-2 rounded-md px-3 text-left text-sm transition-colors duration-200",
-                          selected ? "bg-primary-soft font-medium text-primary" : "text-ink hover:bg-paper",
+                          "flex h-11 w-full items-center gap-2 rounded-md border-l-2 px-3 text-left text-sm",
+                          selected ? "border-primary bg-primary-soft font-medium text-ink" : "border-transparent text-ink hover:bg-paper",
                         )}
                       >
                         <CategoryGlyph id={item.id} />
                         <span className="flex-1">{t(locale, item.label)}</span>
-                        <span className={clsx("font-mono text-xs tabular-nums", selected ? "text-primary" : "text-muted")}>{count}</span>
+                        <span className="font-mono text-xs tabular-nums text-muted">{count}</span>
                       </button>
                       {selected && item.id !== "kaikki" && item.id !== "suosikit" ? (
                         <ul className="mt-1 mb-2 ml-5 flex flex-col gap-0.5 border-l border-line pl-2">
@@ -834,7 +858,7 @@ export function KaavastoApp() {
                                   onClick={() => selectSubFilter(sub.id)}
                                   className={clsx(
                                     "flex h-10 w-full items-center gap-2 rounded-md px-2 text-left text-sm",
-                                    subOn ? "bg-primary-soft font-medium text-primary" : "text-muted hover:bg-paper hover:text-ink",
+                                    subOn ? "bg-primary-soft font-medium text-ink" : "text-muted hover:bg-paper hover:text-ink",
                                   )}
                                 >
                                   <span className="flex-1">{subcategoryLabel(sub.id, locale)}</span>
@@ -908,7 +932,6 @@ export function KaavastoApp() {
               onToggleFavorite={toggleFavorite}
               onClear={() => setQuery("")}
               query={query}
-              compact={wsOpen}
             />
           )}
         </main>
@@ -924,12 +947,15 @@ export function KaavastoApp() {
         ) : null}
       </div>
 
-      <footer className={clsx("relative mx-auto mt-auto w-full min-w-0 px-4 pt-6 pb-6 text-sm text-muted lg:px-8", showWorkspace ? "max-w-screen-2xl" : "max-w-6xl")}>
-        <p>
-          {programming
-            ? t(locale, "Esimerkit ovat tiiviitä muistilistoja. Kielen oma dokumentaatio on virallinen lähde. Haku avautuu näppäimellä /.")
-            : t(locale, "Laskurit ovat tarkastus- ja opiskelukäyttöön. Kriittinen mitoitus tarkistetaan alkuperäislähteestä. Haku avautuu näppäimellä /.")}
-        </p>
+      <footer className={clsx("relative mx-auto mt-auto w-full min-w-0 border-t border-line px-4 py-6 text-sm text-muted lg:px-8", showWorkspace ? "max-w-screen-2xl" : "max-w-6xl")}>
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <p className="max-w-3xl">
+            {programming
+              ? t(locale, "Esimerkit ovat tiiviitä muistilistoja. Kielen oma dokumentaatio on virallinen lähde. Haku avautuu näppäimellä /.")
+              : t(locale, "Laskurit ovat tarkastus- ja opiskelukäyttöön. Kriittinen mitoitus tarkistetaan alkuperäislähteestä. Haku avautuu näppäimellä /.")}
+          </p>
+          <UpdatedStamp locale={locale} />
+        </div>
         <UpdateLog locale={locale} />
       </footer>
     </div>
@@ -958,16 +984,10 @@ function UpdateLog({ locale }: { locale: Locale }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
   return (
-    <div className="relative z-30 mt-6 lg:fixed lg:bottom-3 lg:left-3 lg:mt-0">
+    <div className="mt-4">
       {open ? (
-        <section className="mb-2 w-72 max-w-[calc(100vw-1.5rem)] rounded-lg border border-line bg-paper p-3 text-xs leading-relaxed text-muted shadow-sm" aria-label={title}>
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="font-mono text-[10px] tracking-widest uppercase">{title}</h2>
-            <button type="button" onClick={() => setOpen(false)} className="grid size-7 place-items-center rounded-md text-sm" aria-label={locale === "fi" ? "Sulje" : "Close"}>
-              ×
-            </button>
-          </div>
-          <ol className="mt-2 flex max-h-60 flex-col gap-1 overflow-y-auto">
+        <section className="mb-3 max-w-xl text-sm leading-relaxed text-muted" aria-label={title}>
+          <ol className="flex flex-col gap-1">
             {UPDATES.map((item) => (
               <li key={item.fi}>{locale === "en" ? item.en : item.fi}</li>
             ))}
@@ -978,7 +998,7 @@ function UpdateLog({ locale }: { locale: Locale }) {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="h-8 rounded-md border border-line bg-paper px-2 font-mono text-[10px] tracking-widest text-muted uppercase"
+        className="text-sm text-muted underline decoration-line underline-offset-4"
       >
         {title}
       </button>
@@ -1027,7 +1047,6 @@ function Library({
   onToggleFavorite,
   onClear,
   query,
-  compact,
 }: {
   formulas: Formula[];
   favorites: string[];
@@ -1037,13 +1056,12 @@ function Library({
   onToggleFavorite: (id: string) => void;
   onClear: () => void;
   query: string;
-  compact?: boolean;
 }) {
   const locale = useContext(LocaleContext);
   const recentFormulas = recent.map((id) => getFormula(id)).filter((item): item is Formula => Boolean(item));
   if (formulas.length === 0) {
     return (
-      <div className="rounded-lg border border-line bg-paper px-6 py-14 text-center">
+      <div className="rounded-xl border border-line bg-paper px-6 py-16 text-center">
         <p className="text-lg font-semibold">{t(locale, "Ei kaavoja")}</p>
         <p className="mt-2 text-pretty text-muted">
           {query.trim()
@@ -1051,7 +1069,7 @@ function Library({
             : t(locale, "Suosikeissa ei ole vielä kaavoja. Merkitse tähti kaavan kohdalle.")}
         </p>
         {query.trim() ? (
-          <button type="button" onClick={onClear} className="mt-5 h-11 rounded-md bg-primary-fill px-4 text-sm font-medium text-white">
+          <button type="button" onClick={onClear} className="mt-5 h-11 rounded-md bg-primary-fill px-4 text-sm font-medium text-on-primary">
             {t(locale, "Tyhjennä haku")}
           </button>
         ) : null}
@@ -1081,14 +1099,14 @@ function Library({
   if (showRecent && recentFormulas.length > 0) {
     sections.push(
       <section key="recent">
-        <h2 className="mb-2 font-mono text-xs tracking-widest text-muted uppercase">{t(locale, "Viimeksi käytetyt")}</h2>
+        <h2 className="mb-3 text-sm font-medium text-muted">{t(locale, "Viimeksi käytetyt")}</h2>
         <div className="flex flex-wrap gap-2">
           {recentFormulas.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => onOpen(item.id)}
-              className="h-11 rounded-md border border-line bg-paper px-3 text-sm hover:border-primary"
+              className="h-10 rounded-full border border-line bg-paper px-3 text-sm hover:border-primary"
             >
               {t(locale, item.name)}
             </button>
@@ -1100,19 +1118,17 @@ function Library({
   for (const group of groups) {
     sections.push(
       <section key={group.key}>
-        <h2 className="mb-3 text-sm font-medium">
+        <h2 className="mb-3 flex items-baseline gap-2 text-sm">
           <span className="text-muted">{group.category}</span>
-          <span className="px-2 text-primary" aria-hidden="true">
-            •
-          </span>
-          {group.sub}
+          <span className="text-control" aria-hidden="true">/</span>
+          <span className="font-medium">{group.sub}</span>
         </h2>
-        <ul className={clsx("grid gap-3", compact ? "grid-cols-1" : "sm:grid-cols-2")}>
+        <ul className="overflow-hidden rounded-xl border border-line bg-paper">
           {group.items.map((item) => {
             const favorite = favorites.includes(item.id);
             const name = t(locale, item.name);
             return (
-              <li key={item.id} className="relative rounded-lg border border-line bg-paper shadow-sm">
+              <li key={item.id} className="relative border-b border-line last:border-b-0">
                 <button
                   type="button"
                   aria-label={
@@ -1122,14 +1138,16 @@ function Library({
                   }
                   aria-pressed={favorite}
                   onClick={() => onToggleFavorite(item.id)}
-                  className="absolute top-2 right-2 z-10 grid size-11 place-items-center rounded-md"
+                  className="absolute top-1 right-1 z-10 grid size-11 place-items-center rounded-md"
                 >
-                  <Star className={favorite ? "size-5 fill-primary text-primary" : "size-5 text-muted"} aria-hidden="true" />
+                  <Star className={favorite ? "size-4 fill-primary text-primary" : "size-4 text-muted"} aria-hidden="true" />
                 </button>
-                <button type="button" onClick={() => onOpen(item.id)} className="flex w-full flex-col gap-2 p-4 pr-14 text-left">
-                  <span className="text-lg leading-snug font-semibold">{name}</span>
-                  <span className="font-mono text-base leading-snug break-words text-ink">{item.expression}</span>
-                  <span className="text-sm text-pretty text-muted">{t(locale, item.blurb)}</span>
+                <button type="button" onClick={() => onOpen(item.id)} className="flex w-full items-baseline gap-6 py-3.5 pr-14 pl-4 text-left hover:bg-bg">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-lg leading-snug">{name}</span>
+                    <span className="mt-0.5 block text-sm text-pretty text-muted">{t(locale, item.blurb)}</span>
+                  </span>
+                  <span className="hidden max-w-[42%] shrink-0 text-right font-mono text-sm leading-snug break-words text-ink sm:block">{item.expression}</span>
                 </button>
               </li>
             );
@@ -1190,15 +1208,15 @@ function Worksheet({
       </div>
 
       <header className="flex flex-col gap-3">
-        <p className="font-mono text-xs tracking-widest text-primary uppercase">
+        <p className="font-mono text-xs tracking-wide text-muted uppercase">
           {t(locale, categoryLabel(formula.category))}
           <span className="px-2" aria-hidden="true">
-            •
+            /
           </span>
           {subcategoryLabel(formula.subcategory, locale)}
         </p>
-        <h2 className="text-3xl font-semibold tracking-tight">{t(locale, formula.name)}</h2>
-        <p className="formula-band rounded-md px-4 py-4 font-mono text-[1.375rem] leading-snug break-words md:text-[1.625rem]">{formula.expression}</p>
+        <h2 className="text-4xl tracking-tight">{t(locale, formula.name)}</h2>
+        <p className="formula-band rounded-lg px-5 py-5 font-mono text-xl leading-snug break-words md:text-2xl">{formula.expression}</p>
         <button type="button" onClick={onAddReference} className="h-11 self-start rounded-md border border-line bg-paper px-3 text-sm">
           {t(locale, "Lisää omaan työtilaan")}
         </button>
@@ -1223,8 +1241,8 @@ function Worksheet({
       ) : null}
 
       {formula.tables?.map((table) => (
-        <section key={table.title} className="overflow-hidden rounded-lg border border-line bg-paper">
-          <h3 className="border-b border-line px-4 py-3 font-mono text-xs tracking-widest text-primary uppercase">{t(locale, table.title)}</h3>
+        <section key={table.title} className="overflow-hidden rounded-xl border border-line bg-paper">
+          <h3 className="border-b border-line px-4 py-3 font-mono text-xs tracking-wide text-muted uppercase">{t(locale, table.title)}</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-bg text-ink">
@@ -1256,18 +1274,18 @@ function Worksheet({
       ))}
 
       {!reference ? (
-        <section className="result-panel overflow-hidden rounded-lg">
+        <section className="result-panel overflow-hidden rounded-xl">
           <div className="result-line flex items-center justify-between gap-3 border-b px-4 py-3">
-            <h3 className="result-muted font-mono text-xs tracking-widest uppercase">{t(locale, "Tulos")}</h3>
+            <h3 className="result-muted font-mono text-xs tracking-wide uppercase">{t(locale, "Tulos")}</h3>
             {result.status === "ok" ? (
               <div className="flex flex-wrap justify-end gap-2">
-                <button type="button" onClick={onSaveCalculation} className="flex h-11 items-center gap-2 rounded-md bg-primary-fill px-3 text-sm font-medium text-white">
+                <button type="button" onClick={onSaveCalculation} className="flex h-11 items-center gap-2 rounded-md bg-primary-fill px-3 text-sm font-medium text-on-primary">
                   {t(locale, "Tallenna työtilaan")}
                 </button>
                 <button
                   type="button"
                   onClick={onCopy}
-                  className="result-line flex h-11 items-center gap-2 rounded-md border px-3 text-sm"
+                  className="flex h-11 items-center gap-2 rounded-md border border-line px-3 text-sm"
                 >
                   {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
                   {copied ? t(locale, "Kopioitu") : t(locale, "Kopioi")}
@@ -1283,7 +1301,7 @@ function Worksheet({
                   <span
                     className={clsx(
                       "min-w-0 text-right font-mono break-all tabular-nums",
-                      line.emphasis ? "text-lg font-medium" : "text-sm",
+                      line.emphasis ? "font-display text-2xl" : "text-sm",
                     )}
                   >
                     {t(locale, line.value)}
