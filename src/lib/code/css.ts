@@ -1,4 +1,5 @@
 import type { Language } from "./types";
+import { cssAdvancedLessons } from "./css-advanced";
 
 const css: Language = {
   id: "css",
@@ -474,6 +475,7 @@ Write first the style that works when narrow. One column, large buttons, no card
       },
       tags: ["media", "responsive", "min-width", "mukautuva"],
     },
+    ...cssAdvancedLessons,
   ],
 };
 

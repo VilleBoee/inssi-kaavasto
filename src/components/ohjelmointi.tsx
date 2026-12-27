@@ -295,12 +295,19 @@ export function ProgrammingLesson({
         )}
       </section>
 
-      {language.runnable || lesson.output ? (
+      {language.runnable || lesson.output || lesson.preview ? (
         <section className="overflow-hidden rounded-lg border border-line bg-paper">
           <h3 className="border-b border-line px-4 py-3 font-mono text-xs tracking-widest text-primary uppercase">
-            {language.runnable ? t(locale, "Tuloste") : t(locale, "Odotettu tuloste")}
+            {lesson.preview ? t(locale, "Esikatselu") : language.runnable ? t(locale, "Tuloste") : t(locale, "Odotettu tuloste")}
           </h3>
-          {language.id === "html" ? (
+          {lesson.preview ? (
+            <iframe
+              title={tx(locale, lesson.title)}
+              sandbox=""
+              srcDoc={lesson.preview}
+              className="block h-72 w-full bg-white"
+            />
+          ) : language.id === "html" ? (
             <div
               className="html-preview px-4 py-4"
               onSubmit={(event) => event.preventDefault()}

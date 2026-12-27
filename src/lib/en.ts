@@ -1138,6 +1138,7 @@ export const EN: Record<string, string> = {
   "Ajetaan": "Running",
   "Tuloste": "Output",
   "Odotettu tuloste": "Expected output",
+  "Esikatselu": "Preview",
   "Ei tulostetta": "No output",
   "Ajo keskeytettiin sekunnin jälkeen.": "The run was stopped after one second.",
   "Esimerkit ovat tiiviitä muistilistoja. Kielen oma dokumentaatio on virallinen lähde. Haku avautuu näppäimellä /.": "Examples are short crib notes. The language's own documentation is the source of truth. Press / to search.",
